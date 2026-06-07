@@ -1,8 +1,13 @@
-const { Track } = require('../models'); // Pastikan koneksi ke model Sequelize MySQL
+const { Track } = require('../models');
+
+const VALID_GENRES = ['Pop', 'Rock', 'Jazz'];
+const TRACK_STATUS = {
+    ACTIVE: 'active',
+    DRAFT: 'draft'
+};
 
 exports.createTrack = async (req, res) => {
-    // Code Smell: If bersarang (Deep Nesting) dan Magic Strings
-    if (req.body.genre === 'Pop' || req.body.genre === 'Rock' || req.body.genre === 'Jazz') {
+    if (VALID_GENRES.includes(req.body.genre)) {
         if (req.body.duration > 0) {
             try {
                 const track = await Track.create({
@@ -10,9 +15,8 @@ exports.createTrack = async (req, res) => {
                     artist: req.body.artist,
                     genre: req.body.genre,
                     duration: req.body.duration,
-                    status: 'active' // Code Smell: Status di-hardcode
+                    status: TRACK_STATUS.ACTIVE 
                 });
-                // Code Smell: Format respons asal-asalan
                 res.status(200).send("Berhasil simpan lagu dengan ID: " + track.id);
             } catch (err) {
                 res.status(500).send("Gagal menyimpan ke database");
