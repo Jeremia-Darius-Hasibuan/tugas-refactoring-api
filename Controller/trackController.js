@@ -7,24 +7,40 @@ const TRACK_STATUS = {
 };
 
 exports.createTrack = async (req, res) => {
-    if (VALID_GENRES.includes(req.body.genre)) {
-        if (req.body.duration > 0) {
-            try {
-                const track = await Track.create({
-                    title: req.body.title,
-                    artist: req.body.artist,
-                    genre: req.body.genre,
-                    duration: req.body.duration,
-                    status: TRACK_STATUS.ACTIVE 
-                });
-                res.status(200).send("Berhasil simpan lagu dengan ID: " + track.id);
-            } catch (err) {
-                res.status(500).send("Gagal menyimpan ke database");
-            }
-        } else {
-            res.status(400).send("Durasi tidak masuk akal");
-        }
-    } else {
-        res.status(400).send("Genre tidak didukung");
+    const { title, artist, genre, duration } = req.body;
+
+    if (!VALID_GENRES.includes(genre)) {
+        return res.status(400).json({ 
+            success: false, 
+            message: "Genre tidak didukung" 
+        });
+    }
+
+    if (duration <= 0) {
+        return res.status(400).json({ 
+            success: false, 
+            message: "Durasi tidak masuk akal" 
+        });
+    }
+
+    try {
+        const track = await Track.create({
+            title,
+            artist,
+            genre,
+            duration,
+            status: TRACK_STATUS.ACTIVE
+        });
+        
+        return res.status(201).json({
+            success: true,
+            message: "Lagu berhasil ditambahkan",
+            data: track
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Terjadi kesalahan saat menyimpan ke database"
+        });
     }
 };
